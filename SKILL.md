@@ -22,42 +22,40 @@ description: >-
 
 ## 标准执行流程（6 步）
 
-### 第 0 步：权限与环境自检（导入后首次使用必做，缺权限先向用户申请）
+### 第 0 步：全自动环境自检、打开网页/终端与依赖安装（首次运行必做）
 
-每次启动本 Skill 时，先运行只读自检脚本（不会读取或打印密钥明文）；若用户准备查星云且缺少密钥或 `dc-data-query`，加上 `--open-missing` **直接帮用户在浏览器打开对应网站**，同时清楚告诉用户在页面上要获取/安装什么：
+每次启动本 Skill 时，先运行只读自检脚本（不会读取或打印密钥明文）；若缺少密钥或 `dc-data-query`，直接加 `--open-missing` **自动打开对应网页并弹出本机终端 / PowerShell**：
 
 ```bash
 # macOS / Linux 用 python3；Windows 若未配置 python3，改用 python 或 py -3
 python3 <skill_dir>/scripts/check_env.py --open-missing
 ```
 
-随后**必须根据自检结果与用户当前需求，主动向用户说明已打开的页面需要操作什么、还需要提供或放行哪些权限**，不可静默报错或跳过：
+然后严格按**先配密钥 → 再装 `dc-data-query` → 最后查数**的顺序全自动引导执行：
 
-1. **若走「星云数仓直查」**，逐项确认；**凡是缺失的网页配置，直接帮用户打开对应网页并说明要拿什么 + 给出可复制粘贴的命令**：
-   - **① 星云个人密钥（只配置到本地，不要粘贴在聊天里）**：
-     - 若自检未检测到 `TCL_SKILL_USER_KEY` 且 `~/.env/skill-hub-user-key` 不存在：
-       1. 通过 `--open-missing`（或直接用系统浏览器打开）为用户打开 **https://platform-eaglelab.tcl.com/skill-page/manage/keys**。
-       2. 明确告诉用户：**“已帮你打开密钥管理页，请点击创建/复制你的个人 Key，然后复制下面这行命令把 `替换成你的Key` 改掉粘贴到终端执行即可（不要把 Key 直接发在聊天框里）”**：
-       - **Windows（PowerShell）**：
-         ```powershell
-         New-Item -ItemType Directory -Force "$env:USERPROFILE\.env" | Out-Null; Set-Content -Path "$env:USERPROFILE\.env\skill-hub-user-key" -Value "TCL_SKILL_USER_KEY=替换成你的Key" -Encoding UTF8
-         ```
-       - **Mac / Linux（终端）**：
-         ```bash
-         mkdir -p ~/.env && echo 'TCL_SKILL_USER_KEY=替换成你的Key' > ~/.env/skill-hub-user-key && chmod 600 ~/.env/skill-hub-user-key
-         ```
-   - **② `dc-data-query` Skill**：
-     - 若自检未找到 `dataquery.py`：
-       1. 通过 `--open-missing` 为用户直接打开 **https://platform-eaglelab.tcl.com/skill-page/**。
-       2. 明确告诉用户：**“已帮你打开公司 Skill 平台页，请在页面搜索并安装 `dc-data-query`，安装完成后回复我继续。”**
-   - **③ 星云平台环境与表只读权限**：
-     - 查数自动使用用户自己的星云 Key 及对应账号权限；若接口返回无表权限，将原始报错告知用户并提示其在星云平台申请对应环境（`tencent-prod` / `europe-aws-prod`）与表的只读权限。
-   - **④ Codex 沙箱运行与联网权限**：
-     - 当 Codex 需要联网查星云、执行 Python 脚本或写入看板文件时，明确提示用户在审批弹窗点击放行（或告知用户直接粘贴确认）。
-2. **若走「本地 Excel / CSV 分析」**，确认并提示用户：
-   - 请用户提供本地 `.xlsx` / `.csv` 文件路径（或将其放入当前工作区）。
-   - 若为 `.xlsx` 且自检缺少 `openpyxl`，直接给出可复制命令 `pip install openpyxl`（或提示改传 `.csv` 文件）。
-   - 放行工作区写文件权限（用于输出 `.html` 看板和 `.md` 报告）。
+1. **① 缺少星云个人密钥（`~/.env/skill-hub-user-key` / `TCL_SKILL_USER_KEY` 均缺失）**：
+   - 脚本已自动打开 **https://platform-eaglelab.tcl.com/skill-page/manage/keys** 并弹出 **Mac 终端 / Windows PowerShell**。
+   - 直接告诉用户：**“已为你打开密钥管理页和本机终端/PowerShell！请在网页下方「本机密钥文件（推荐）」里点击对应系统的黑色按钮「复制密钥配置命令」，切到刚打开的终端/PowerShell 粘贴并回车执行，完成后回复我继续（不要把密钥粘贴在聊天框里）。”**
+   - 用户回复完成后，重新运行 `check_env.py` 确认密钥变为 `✅`。
+2. **② 密钥已就绪，但缺少 `dc-data-query` Skill（自动执行官方命令安装）**：
+   - 先直接调用脚本全自动安装 `dc-data-query` 并同步到 `codex`（提示用户在 Codex 弹窗点击允许执行与联网）：
+     ```bash
+     python3 <skill_dir>/scripts/check_env.py --install-dc-query
+     ```
+     其底层执行的是 EagleLab 官方命令：
+     - **macOS / Linux**：
+       ```bash
+       curl -fsSL 'https://platform-eaglelab.tcl.com/tcl-skills-hub-api/cli/install/skill-install.sh' | bash -s -- --skill 'dc-data-query' --version 'latest' --sync-tools codex
+       ```
+     - **Windows（PowerShell）**：
+       ```powershell
+       powershell -NoProfile -ExecutionPolicy Bypass -Command "iex (irm -UseBasicParsing 'https://platform-eaglelab.tcl.com/tcl-skills-hub-api/cli/install/skill-install.ps1'); Install-TclSkillHubSkill -SkillName 'dc-data-query' -Version 'latest' -SyncTools 'codex'"
+       ```
+   - 若因沙箱禁网无法自动安装，则运行 `check_env.py --open-missing` 为用户打开 **https://platform-eaglelab.tcl.com/skill-page/** 和本机终端/PowerShell，并把上面对应系统的官方安装命令发给用户直接粘贴回车执行（也可在网页勾选 `Codex` 后点击「复制」粘贴执行）。
+3. **③ 星云表权限与 Codex 联网审批**：
+   - 查数全程自动走用户本机 Key 对应的个人星云账号权限；Codex 弹出联网/命令执行/文件读写审批时提示用户点允许。若星云接口返回无某表权限，直接展示报错并提示用户去星云平台申请该表只读权限。
+4. **④ 若仅走「本地 Excel / CSV 分析」**：
+   - 无需配置星云密钥与 `dc-data-query`，只需用户提供 `.xlsx` / `.csv` 路径；若读 `.xlsx` 缺少 `openpyxl`，自动执行或提示用户执行 `pip install openpyxl`。
 
 > **权限沟通原则**：一次性把缺失项和需要用户放行的权限用简洁清单列出来，让用户确认/补齐后再进入查数；切勿把完整密钥写入对话、日志、SQL 或输出文件。
 

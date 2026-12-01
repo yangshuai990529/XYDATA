@@ -4,40 +4,32 @@
 
 ---
 
-## 一、同事 3 步快速上手（Codex）
+## 一、全自动安装与初始化（只需发一句话给 Codex）
 
-### 第 1 步：获取并配置个人星云密钥（只需配一次）
+把下面这句话直接复制发给 **Codex**，剩下全部自动引导完成：
 
-打开 https://platform-eaglelab.tcl.com/skill-page/manage/keys 获取你的个人 Key，然后把下面命令里的 `替换成你的Key` 改掉并复制执行（**不要发在聊天窗口里**）：
+> 帮我安装这个 GitHub 上的 Skill：https://github.com/yangshuai990529/XYDATA ，克隆到 Codex 全局目录 `~/.codex/skills/xydata`（Windows 为 `%USERPROFILE%\.codex\skills\xydata`）。装好后按它的第 0 步流程执行 `scripts/check_env.py --open-missing`：如果缺星云密钥，自动帮我打开密钥网页和终端/PowerShell让我一键复制运行；密钥配好后自动帮我安装 `dc-data-query` 同步到 Codex。
 
-- **Windows（PowerShell）**：
-  ```powershell
-  New-Item -ItemType Directory -Force "$env:USERPROFILE\.env" | Out-Null; Set-Content -Path "$env:USERPROFILE\.env\skill-hub-user-key" -Value "TCL_SKILL_USER_KEY=替换成你的Key" -Encoding UTF8
-  ```
-- **macOS / Linux（终端）**：
-  ```bash
-  mkdir -p ~/.env && echo 'TCL_SKILL_USER_KEY=替换成你的Key' > ~/.env/skill-hub-user-key && chmod 600 ~/.env/skill-hub-user-key
-  ```
+### 自动初始化会做什么？
 
-### 第 2 步：安装星云查数基础 Skill（`dc-data-query`）
-
-打开 https://platform-eaglelab.tcl.com/skill-page/ 找到并安装 **`dc-data-query`**。
-
-### 第 3 步：安装本 Skill（直接把下面这句话发给 Codex）
-
-> 帮我安装这个 GitHub 上的 Skill：https://github.com/yangshuai990529/XYDATA ，克隆到 Codex 全局目录 `~/.codex/skills/xydata`（Windows 为 `%USERPROFILE%\.codex\skills\xydata`）。装好后运行 `scripts/check_env.py --open-missing` 帮我自检环境，如果缺密钥或 `dc-data-query` 直接帮我打开对应网页并告诉我需要获取什么、复制什么命令。
-
-> **后续更新**：在 `~/.codex/skills/xydata` 目录执行 `git pull`。
+1. **自动配置个人星云密钥**：检测到未配置时，自动打开 https://platform-eaglelab.tcl.com/skill-page/manage/keys 并弹出 **Mac 终端 / Windows PowerShell**，你只需在网页点击黑色按钮 **「复制密钥配置命令」** → 在终端粘贴回车即可。
+2. **自动安装 `dc-data-query`**：密钥就绪后，Codex 自动执行 EagleLab 官方安装命令（同步至 `codex`），无需手动去网页搜索：
+   - **macOS / Linux**：
+     ```bash
+     curl -fsSL 'https://platform-eaglelab.tcl.com/tcl-skills-hub-api/cli/install/skill-install.sh' | bash -s -- --skill 'dc-data-query' --version 'latest' --sync-tools codex
+     ```
+   - **Windows PowerShell**：
+     ```powershell
+     powershell -NoProfile -ExecutionPolicy Bypass -Command "iex (irm -UseBasicParsing 'https://platform-eaglelab.tcl.com/tcl-skills-hub-api/cli/install/skill-install.ps1'); Install-TclSkillHubSkill -SkillName 'dc-data-query' -Version 'latest' -SyncTools 'codex'"
+     ```
 
 ---
 
 ## 二、使用方式（装完重启 Codex，时间/区域/机芯按需自填）
 
-- **首次自检权限**：
-  > `$xydata 检查权限`
 - **星云数仓按机芯查数 + 出看板**：
   > `$xydata 查[国内/海外]星云 [开始日期] 到 [结束日期] [目标机芯] 数据，生成可视化看板`
 - **本地 Excel / CSV 直接出看板**：
   > `$xydata 分析我本地的 [xxx.xlsx]，按机芯生成可视化看板`
 
-> 每次缺权限或配置时，Codex 会自动把**可直接复制粘贴的链接或命令**发给你；查星云时全程自动走**你自己的星云账号权限**。
+> **后续更新**：在 `~/.codex/skills/xydata` 目录执行 `git pull`。
