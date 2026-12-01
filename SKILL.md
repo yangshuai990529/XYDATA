@@ -33,16 +33,26 @@ python3 <skill_dir>/scripts/check_env.py
 
 随后**必须根据自检结果与用户当前需求，主动向用户说明所需权限并请用户提供或放行**，不可静默报错或跳过：
 
-1. **若走「星云数仓直查」**，逐项确认并提示用户授权/提供：
-   - **① `dc-data-query` Skill**：若自检未找到 `dataquery.py`，请用户同步导入 `dc-data-query` 到 `~/.codex/skills/` 或 `~/.agents/skills/`（或告知其本地路径）。
-   - **② 星云个人密钥（只配置到本地，不要粘贴在聊天里）**：若未检测到 `TCL_SKILL_USER_KEY` 且 `~/.env/skill-hub-user-key` 不存在，提示用户在终端配置环境变量或将 Key 写入 `~/.env/skill-hub-user-key`（Windows：`%USERPROFILE%\.env\skill-hub-user-key`）。
-   - **③ 星云平台环境与表只读权限**：请用户确认其星云账号已开通目标环境（如 `tencent-prod` / `europe-aws-prod`）及业务表（如 `report.tb_ee1ad15811574934919ca0fc4659dec6_3b0e795258`）的查询权限。
-   - **④ Codex / 沙箱运行与联网权限**：在 Codex 等默认受限沙箱中，明确提醒用户在弹窗/确认提示中放行：
-     - **网络访问权限**（用于访问星云数仓 API）
-     - **本地命令执行与文件读写权限**（用于运行 `dataquery.py`、`build_dashboard.py`，读取 `~/.env/skill-hub-user-key` 及写入生成的 HTML 看板）
+1. **若走「星云数仓直查」**，逐项确认；**凡是缺失的权限或配置，必须直接给出可复制粘贴的链接和命令，让用户复制执行即可**：
+   - **① 星云个人密钥（只配置到本地，不要粘贴在聊天里）**：
+     - 若自检未检测到 `TCL_SKILL_USER_KEY` 且 `~/.env/skill-hub-user-key` 不存在，直接提示用户打开 **https://platform-eaglelab.tcl.com/skill-page/manage/keys** 获取个人 Key，并把对应系统的一行配置命令发给用户复制执行：
+       - **Windows（PowerShell）**：
+         ```powershell
+         New-Item -ItemType Directory -Force "$env:USERPROFILE\.env" | Out-Null; Set-Content -Path "$env:USERPROFILE\.env\skill-hub-user-key" -Value "TCL_SKILL_USER_KEY=替换成你的Key" -Encoding UTF8
+         ```
+       - **Mac / Linux（终端）**：
+         ```bash
+         mkdir -p ~/.env && echo 'TCL_SKILL_USER_KEY=替换成你的Key' > ~/.env/skill-hub-user-key && chmod 600 ~/.env/skill-hub-user-key
+         ```
+   - **② `dc-data-query` Skill**：
+     - 若自检未找到 `dataquery.py`，直接提示用户打开 **https://platform-eaglelab.tcl.com/skill-page/** 安装 **`dc-data-query`**（并确保在 `~/.codex/skills/` 或 `~/.agents/skills/` 下）。
+   - **③ 星云平台环境与表只读权限**：
+     - 查数自动使用用户自己的星云 Key 及对应账号权限；若接口返回无表权限，将原始报错告知用户并提示其在星云平台申请对应环境（`tencent-prod` / `europe-aws-prod`）与表的只读权限。
+   - **④ Codex 沙箱运行与联网权限**：
+     - 当 Codex 需要联网查星云、执行 Python 脚本或写入看板文件时，明确提示用户在审批弹窗点击放行（或告知用户直接粘贴确认）。
 2. **若走「本地 Excel / CSV 分析」**，确认并提示用户：
-   - 提供本地 `.xlsx` / `.csv` 文件路径（或将其放入当前工作区以便读取）。
-   - 若为 `.xlsx` 且自检缺少 `openpyxl`，提示用户授权安装 `openpyxl` 或改传 `.csv` 文件。
+   - 请用户提供本地 `.xlsx` / `.csv` 文件路径（或将其放入当前工作区）。
+   - 若为 `.xlsx` 且自检缺少 `openpyxl`，直接给出可复制命令 `pip install openpyxl`（或提示改传 `.csv` 文件）。
    - 放行工作区写文件权限（用于输出 `.html` 看板和 `.md` 报告）。
 
 > **权限沟通原则**：一次性把缺失项和需要用户放行的权限用简洁清单列出来，让用户确认/补齐后再进入查数；切勿把完整密钥写入对话、日志、SQL 或输出文件。
