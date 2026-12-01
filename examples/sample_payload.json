@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "badge": "价值验收 · 埋点数据",
+    "title": "示例：海外全面诊断（机芯对比看板）",
+    "period": "2026-10-25 ~ 2026-10-31（7 天示例）",
+    "source": "europe-aws-prod · report.tb_ee1ad15811574934919ca0fc4659dec6_3b0e795258",
+    "table_title": "多机芯核心指标对照表"
+  },
+  "default_series": "ALL",
+  "series": [
+    { "key": "ALL", "label": "全部合计" },
+    { "key": "MT9653-U", "label": "MT9653-U (0012)" },
+    { "key": "TC8000-GL", "label": "TC8000-GL (0013)" }
+  ],
+  "table_rows": [
+    { "key": "MT9653-U", "label": "MT9653-U (0012)" },
+    { "key": "TC8000-GL", "label": "TC8000-GL (0013)" },
+    { "key": "ALL", "label": "合计（示例全盘）", "highlight": true }
+  ],
+  "kpis": {
+    "ALL": {
+      "pv": 3103, "uv": 908, "tested": 745, "all3": 452,
+      "fault": 137, "recov": 41, "fault_mday": 14, "ok_only": 608, "ok_mday": 28
+    },
+    "MT9653-U": {
+      "pv": 1542, "uv": 430, "tested": 362, "all3": 230,
+      "fault": 56, "recov": 18, "fault_mday": 6, "ok_only": 306, "ok_mday": 14
+    },
+    "TC8000-GL": {
+      "pv": 880, "uv": 211, "tested": 170, "all3": 128,
+      "fault": 44, "recov": 13, "fault_mday": 5, "ok_only": 126, "ok_mday": 7
+    }
+  },
+  "daily": {
+    "ALL": [
+      { "d": "2026-10-25", "uv": 152, "fault": 17, "pv": 491 },
+      { "d": "2026-10-26", "uv": 123, "fault": 21, "pv": 416 },
+      { "d": "2026-10-27", "uv": 112, "fault": 23, "pv": 395 },
+      { "d": "2026-10-28", "uv": 134, "fault": 23, "pv": 516 },
+      { "d": "2026-10-29", "uv": 130, "fault": 20, "pv": 489 },
+      { "d": "2026-10-30", "uv": 120, "fault": 15, "pv": 360 },
+      { "d": "2026-10-31", "uv": 137, "fault": 18, "pv": 436 }
+    ],
+    "MT9653-U": [
+      { "d": "2026-10-25", "uv": 80, "fault": 9, "pv": 277 },
+      { "d": "2026-10-26", "uv": 53, "fault": 7, "pv": 190 },
+      { "d": "2026-10-27", "uv": 60, "fault": 11, "pv": 199 },
+      { "d": "2026-10-28", "uv": 61, "fault": 10, "pv": 235 },
+      { "d": "2026-10-29", "uv": 45, "fault": 4, "pv": 186 },
+      { "d": "2026-10-30", "uv": 65, "fault": 10, "pv": 222 },
+      { "d": "2026-10-31", "uv": 66, "fault": 5, "pv": 233 }
+    ],
+    "TC8000-GL": [
+      { "d": "2026-10-25", "uv": 36, "fault": 7, "pv": 145 },
+      { "d": "2026-10-26", "uv": 36, "fault": 10, "pv": 150 },
+      { "d": "2026-10-27", "uv": 20, "fault": 6, "pv": 93 },
+      { "d": "2026-10-28", "uv": 33, "fault": 6, "pv": 161 },
+      { "d": "2026-10-29", "uv": 36, "fault": 7, "pv": 162 },
+      { "d": "2026-10-30", "uv": 28, "fault": 3, "pv": 91 },
+      { "d": "2026-10-31", "uv": 22, "fault": 5, "pv": 78 }
+    ]
+  },
+  "modules": {
+    "ALL": [
+      { "name": "画面诊断 (Picture)", "ok_code": "SYS_PIC_UNERR", "ok_pv": 610, "ok_uv": 520, "err_code": "SYS_PIC_100001", "err_pv": 42, "err_uv": 34 },
+      { "name": "视频诊断 (Video)", "ok_code": "SYS_VEDIO_UNERR", "ok_pv": 595, "ok_uv": 510, "err_code": "SYS_VEDIO_200001", "err_pv": 55, "err_uv": 44 },
+      { "name": "声音诊断 (Audio)", "ok_code": "SYS_AUDIO_UNERR", "ok_pv": 502, "ok_uv": 430, "err_code": "SYS_AUDIO_300001等", "err_pv": 48, "err_uv": 39 }
+    ]
+  },
+  "notes": [
+    "本文件为示例数据，用于验证 build_dashboard.py 脚本渲染效果。",
+    "实际使用时由 Agent 通过星云数仓 SQL 或本地 Excel 计算真实结果后替换。"
+  ]
+}
