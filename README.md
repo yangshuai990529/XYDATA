@@ -25,7 +25,7 @@
 
 ### 第 3 步：安装本 Skill（直接把下面这句话发给 Codex）
 
-> 帮我安装这个 GitHub 上的 Skill：https://github.com/yangshuai990529/XYDATA ，克隆到 Codex 全局目录 `~/.codex/skills/xydata`（Windows 为 `%USERPROFILE%\.codex\skills\xydata`）。装好后运行 `scripts/check_env.py` 帮我自检环境，告诉我还需要提供或放行哪些权限。
+> 帮我安装这个 GitHub 上的 Skill：https://github.com/yangshuai990529/XYDATA ，克隆到 Codex 全局目录 `~/.codex/skills/xydata`（Windows 为 `%USERPROFILE%\.codex\skills\xydata`）。装好后运行 `scripts/check_env.py --open-missing` 帮我自检环境，如果缺密钥或 `dc-data-query` 直接帮我打开对应网页并告诉我需要获取什么、复制什么命令。
 
 > **后续更新**：在 `~/.codex/skills/xydata` 目录执行 `git pull`。
 

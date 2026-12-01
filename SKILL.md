@@ -24,18 +24,20 @@ description: >-
 
 ### 第 0 步：权限与环境自检（导入后首次使用必做，缺权限先向用户申请）
 
-每次启动本 Skill 时，先运行只读自检脚本（不会读取或打印密钥明文）：
+每次启动本 Skill 时，先运行只读自检脚本（不会读取或打印密钥明文）；若用户准备查星云且缺少密钥或 `dc-data-query`，加上 `--open-missing` **直接帮用户在浏览器打开对应网站**，同时清楚告诉用户在页面上要获取/安装什么：
 
 ```bash
 # macOS / Linux 用 python3；Windows 若未配置 python3，改用 python 或 py -3
-python3 <skill_dir>/scripts/check_env.py
+python3 <skill_dir>/scripts/check_env.py --open-missing
 ```
 
-随后**必须根据自检结果与用户当前需求，主动向用户说明所需权限并请用户提供或放行**，不可静默报错或跳过：
+随后**必须根据自检结果与用户当前需求，主动向用户说明已打开的页面需要操作什么、还需要提供或放行哪些权限**，不可静默报错或跳过：
 
-1. **若走「星云数仓直查」**，逐项确认；**凡是缺失的权限或配置，必须直接给出可复制粘贴的链接和命令，让用户复制执行即可**：
+1. **若走「星云数仓直查」**，逐项确认；**凡是缺失的网页配置，直接帮用户打开对应网页并说明要拿什么 + 给出可复制粘贴的命令**：
    - **① 星云个人密钥（只配置到本地，不要粘贴在聊天里）**：
-     - 若自检未检测到 `TCL_SKILL_USER_KEY` 且 `~/.env/skill-hub-user-key` 不存在，直接提示用户打开 **https://platform-eaglelab.tcl.com/skill-page/manage/keys** 获取个人 Key，并把对应系统的一行配置命令发给用户复制执行：
+     - 若自检未检测到 `TCL_SKILL_USER_KEY` 且 `~/.env/skill-hub-user-key` 不存在：
+       1. 通过 `--open-missing`（或直接用系统浏览器打开）为用户打开 **https://platform-eaglelab.tcl.com/skill-page/manage/keys**。
+       2. 明确告诉用户：**“已帮你打开密钥管理页，请点击创建/复制你的个人 Key，然后复制下面这行命令把 `替换成你的Key` 改掉粘贴到终端执行即可（不要把 Key 直接发在聊天框里）”**：
        - **Windows（PowerShell）**：
          ```powershell
          New-Item -ItemType Directory -Force "$env:USERPROFILE\.env" | Out-Null; Set-Content -Path "$env:USERPROFILE\.env\skill-hub-user-key" -Value "TCL_SKILL_USER_KEY=替换成你的Key" -Encoding UTF8
@@ -45,7 +47,9 @@ python3 <skill_dir>/scripts/check_env.py
          mkdir -p ~/.env && echo 'TCL_SKILL_USER_KEY=替换成你的Key' > ~/.env/skill-hub-user-key && chmod 600 ~/.env/skill-hub-user-key
          ```
    - **② `dc-data-query` Skill**：
-     - 若自检未找到 `dataquery.py`，直接提示用户打开 **https://platform-eaglelab.tcl.com/skill-page/** 安装 **`dc-data-query`**（并确保在 `~/.codex/skills/` 或 `~/.agents/skills/` 下）。
+     - 若自检未找到 `dataquery.py`：
+       1. 通过 `--open-missing` 为用户直接打开 **https://platform-eaglelab.tcl.com/skill-page/**。
+       2. 明确告诉用户：**“已帮你打开公司 Skill 平台页，请在页面搜索并安装 `dc-data-query`，安装完成后回复我继续。”**
    - **③ 星云平台环境与表只读权限**：
      - 查数自动使用用户自己的星云 Key 及对应账号权限；若接口返回无表权限，将原始报错告知用户并提示其在星云平台申请对应环境（`tencent-prod` / `europe-aws-prod`）与表的只读权限。
    - **④ Codex 沙箱运行与联网权限**：

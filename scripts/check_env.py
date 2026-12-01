@@ -17,6 +17,7 @@ import json
 import os
 import platform
 import sys
+import webbrowser
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -59,6 +60,11 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description="Preflight check for xydata")
     parser.add_argument("--json", action="store_true", help="Output result as JSON")
+    parser.add_argument(
+        "--open-missing",
+        action="store_true",
+        help="Automatically open browser pages for missing Xingyun key / dc-data-query",
+    )
     args = parser.parse_args()
 
     is_windows = platform.system().lower().startswith("win")
@@ -89,6 +95,15 @@ def main() -> int:
         else "mkdir -p ~/.env && echo 'TCL_SKILL_USER_KEY=替换成你的Key' > ~/.env/skill-hub-user-key && chmod 600 ~/.env/skill-hub-user-key"
     )
 
+    opened_urls: List[str] = []
+    if args.open_missing:
+        if not key_status["any_configured"]:
+            if webbrowser.open(KEY_MANAGE_URL):
+                opened_urls.append(KEY_MANAGE_URL)
+        if not dc_script:
+            if webbrowser.open(SKILL_HUB_URL):
+                opened_urls.append(SKILL_HUB_URL)
+
     result = {
         "os": platform.system(),
         "python_version": f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
@@ -105,6 +120,7 @@ def main() -> int:
             "key_manage": KEY_MANAGE_URL,
             "skill_hub": SKILL_HUB_URL,
         },
+        "opened_urls": opened_urls,
         "key_setup_cmd": key_setup_cmd,
         "missing_for_xingyun": missing_for_xingyun,
         "missing_for_excel": missing_for_excel,
@@ -138,6 +154,11 @@ def main() -> int:
         f"- 本地 Excel 支持  : {'✅ openpyxl 可用' if has_openpyxl else '⚠️ 缺少 openpyxl（仅支持 CSV）'}"
         + (f" / pandas {'✅' if has_pandas else '⚠️ 未安装'}")
     )
+
+    if opened_urls:
+        print("\n🌐 已自动为你打开浏览器页面：")
+        for u in opened_urls:
+            print(f"  - {u}")
 
     if missing_for_xingyun:
         print("\n⚠️ 星云直查缺项（请直接复制下面步骤给用户）：")
