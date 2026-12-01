@@ -99,7 +99,7 @@ def main() -> int:
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
 
-    print("=== tv-chassis-analytics 环境与权限自检 ===")
+    print("=== xydata 环境与权限自检 ===")
     print(f"- Python 版本      : {result['python_version']} ✅")
     print(f"- dc-data-query    : {dc_script if dc_script else '❌ 未找到'}")
     if key_status["any_configured"]:

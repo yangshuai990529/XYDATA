@@ -1,5 +1,5 @@
 ---
-name: tv-chassis-analytics
+name: xydata
 description: >-
   电视业务按机芯（MT9653/MT9655/TC8000/RT2881/T966D5/RT2875P 等）进行星云数仓查数、本地 Excel/CSV 数据分析、
   需求价值验收及标准化交互式 HTML 可视化看板生成（兼容 Antigravity、OpenAI Codex 及通用 Agent Skills）。
@@ -7,9 +7,9 @@ description: >-
   做全面诊断/电视模块价值验收，或生成交互式数据分析看板与验收报告时使用。
 ---
 
-# tv-chassis-analytics · 机芯数仓查数与标准化看板
+# xydata · 机芯数仓查数与标准化看板
 
-本 Skill 用于将「权限与环境自检 → 星云数仓查数 / 本地数据清洗 → 按机芯口径聚合分析 → 标准化交互式 HTML 看板与验收报告生成」固化为可复用的团队标准流程，同时兼容 **Antigravity、OpenAI Codex（`$tv-chassis-analytics`）** 及其他通用 Agent 工具。
+本 Skill 用于将「权限与环境自检 → 星云数仓查数 / 本地数据清洗 → 按机芯口径聚合分析 → 标准化交互式 HTML 看板与验收报告生成」固化为可复用的团队标准流程，同时兼容 **Antigravity、OpenAI Codex（`$xydata`）** 及其他通用 Agent 工具。
 
 ## 适用场景
 
